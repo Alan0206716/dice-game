@@ -1,6 +1,6 @@
 {
-  "name": "fhevm-hardhat-template",
-  "description": "Hardhat-based template for developing FHEVM Solidity smart contracts",
+  "name": "dice-game",
+  "description": "Privacy-preserving dice game using FHE encryption",
   "version": "0.1.0",
   "engines": {
     "node": ">=20",
@@ -21,7 +21,11 @@
     "wallet",
     "web3",
     "typescript",
-    "hardhat"
+    "hardhat",
+    "dice",
+    "game",
+    "privacy",
+    "encryption"
   ],
   "dependencies": {
     "encrypted-types": "^0.0.4",

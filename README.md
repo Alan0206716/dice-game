@@ -1,110 +1,138 @@
-# FHEVM Hardhat Template
+# Dice Game - Privacy-Preserving Dice Game
 
-A Hardhat-based template for developing Fully Homomorphic Encryption (FHE) enabled Solidity smart contracts using the
-FHEVM protocol by Zama.
+A privacy-preserving dice game built with FHEVM that allows users to guess if a secret number (1-10) is small (1-5) or large (6-10) without revealing the actual number.
 
-## Quick Start
+## Features
 
-For detailed instructions see:
-[FHEVM Hardhat Quick Start Tutorial](https://docs.zama.ai/protocol/solidity-guides/getting-started/quick-start-tutorial)
+- **Privacy-Preserving**: The secret number is encrypted using FHE (Fully Homomorphic Encryption) and never revealed
+- **Fair Gameplay**: Users can only see if their guess was correct, not the actual number
+- **Round-Based**: Each round lasts 3 minutes, after which the round is settled
+- **Admin Panel**: Admins can set new secret numbers to start new rounds
+- **Rainbow Wallet Integration**: Uses RainbowKit for wallet connection
+
+## Project Structure
+
+```
+dice-game/
+├── contracts/
+│   └── DiceGame.sol          # Main game contract
+├── test/
+│   ├── DiceGame.ts          # Local tests
+│   └── DiceGameSepolia.ts   # Sepolia testnet tests
+├── deploy/
+│   └── deploy.ts            # Deployment script
+├── frontend/                 # Next.js frontend
+│   ├── app/
+│   ├── components/
+│   ├── hooks/
+│   └── config/
+└── tasks/
+    └── DiceGame.ts          # Hardhat tasks
+```
+
+## Setup
 
 ### Prerequisites
 
-- **Node.js**: Version 20 or higher
-- **npm or yarn/pnpm**: Package manager
+- Node.js >= 20
+- npm >= 7.0.0
 
 ### Installation
 
-1. **Install dependencies**
-
-   ```bash
-   npm install
-   ```
-
-2. **Set up environment variables**
-
-   ```bash
-   npx hardhat vars set MNEMONIC
-
-   # Set your Infura API key for network access
-   npx hardhat vars set INFURA_API_KEY
-
-   # Optional: Set Etherscan API key for contract verification
-   npx hardhat vars set ETHERSCAN_API_KEY
-   ```
-
-3. **Compile and test**
-
-   ```bash
-   npm run compile
-   npm run test
-   ```
-
-4. **Deploy to local network**
-
-   ```bash
-   # Start a local FHEVM-ready node
-   npx hardhat node
-   # Deploy to local network
-   npx hardhat deploy --network localhost
-   ```
-
-5. **Deploy to Sepolia Testnet**
-
-   ```bash
-   # Deploy to Sepolia
-   npx hardhat deploy --network sepolia
-   # Verify contract on Etherscan
-   npx hardhat verify --network sepolia <CONTRACT_ADDRESS>
-   ```
-
-6. **Test on Sepolia Testnet**
-
-   ```bash
-   # Once deployed, you can run a simple test on Sepolia.
-   npx hardhat test --network sepolia
-   ```
-
-## 📁 Project Structure
-
-```
-fhevm-hardhat-template/
-├── contracts/           # Smart contract source files
-│   └── FHECounter.sol   # Example FHE counter contract
-├── deploy/              # Deployment scripts
-├── tasks/               # Hardhat custom tasks
-├── test/                # Test files
-├── hardhat.config.ts    # Hardhat configuration
-└── package.json         # Dependencies and scripts
+1. Install dependencies:
+```bash
+npm install
+cd frontend
+npm install
 ```
 
-## 📜 Available Scripts
+2. Set up environment variables:
+```bash
+# For Hardhat
+npx hardhat vars setup
 
-| Script             | Description              |
-| ------------------ | ------------------------ |
-| `npm run compile`  | Compile all contracts    |
-| `npm run test`     | Run all tests            |
-| `npm run coverage` | Generate coverage report |
-| `npm run lint`     | Run linting checks       |
-| `npm run clean`    | Clean build artifacts    |
+# For frontend (create .env.local)
+NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=your_project_id
+NEXT_PUBLIC_INFURA_API_KEY=your_infura_key
+```
 
-## 📚 Documentation
+## Usage
 
-- [FHEVM Documentation](https://docs.zama.ai/fhevm)
-- [FHEVM Hardhat Setup Guide](https://docs.zama.ai/protocol/solidity-guides/getting-started/setup)
-- [FHEVM Testing Guide](https://docs.zama.ai/protocol/solidity-guides/development-guide/hardhat/write_test)
-- [FHEVM Hardhat Plugin](https://docs.zama.ai/protocol/solidity-guides/development-guide/hardhat)
+### Compile Contracts
 
-## 📄 License
+```bash
+npm run compile
+```
 
-This project is licensed under the BSD-3-Clause-Clear License. See the [LICENSE](LICENSE) file for details.
+### Run Tests
 
-## 🆘 Support
+```bash
+# Local tests (mock FHEVM)
+npm test
 
-- **GitHub Issues**: [Report bugs or request features](https://github.com/zama-ai/fhevm/issues)
-- **Documentation**: [FHEVM Docs](https://docs.zama.ai)
-- **Community**: [Zama Discord](https://discord.gg/zama)
+# Sepolia testnet tests
+npm run test:sepolia
+```
 
----
+### Deploy Contracts
 
-**Built with ❤️ by the Zama team**
+```bash
+# Deploy to localhost
+npx hardhat deploy --network localhost
+
+# Deploy to Sepolia
+npx hardhat deploy --network sepolia
+```
+
+### Run Frontend
+
+```bash
+cd frontend
+
+# Generate ABI files
+npm run genabi
+
+# Start development server
+npm run dev
+```
+
+## Game Flow
+
+1. **Admin sets secret number**: Admin encrypts a number (1-10) and submits it to start a new round
+2. **Users guess**: Users choose "Small (1-5)" or "Large (6-10)" and submit their encrypted guess
+3. **Result calculation**: The contract compares the encrypted guess with the encrypted secret number
+4. **Result decryption**: Users can decrypt their result to see if they guessed correctly
+5. **Round settlement**: After 3 minutes, anyone can settle the round
+6. **New round**: Admin can start a new round with a new secret number
+
+## Contract Functions
+
+### User Functions
+
+- `guess(encryptedGuess, inputProof)`: Submit a guess (0 = small, 1 = large)
+- `getMyResult()`: Get your encrypted result
+- `settleRound()`: Settle the current round (can be called by anyone after round duration)
+
+### Admin Functions
+
+- `setSecretNumber(encryptedSecret, inputProof)`: Set a new encrypted secret number (1-10)
+
+### View Functions
+
+- `getRoundInfo()`: Get current round information
+- `hasUserGuessed(user)`: Check if a user has guessed in the current round
+- `getSecretNumber()`: Get the encrypted secret number (still encrypted)
+
+## Testing
+
+The test suite includes:
+
+- Contract initialization tests
+- Admin-only function tests
+- Guess submission and result verification
+- Round management tests
+- Edge cases (small/large numbers, multiple guesses, etc.)
+
+## License
+
+BSD-3-Clause-Clear
